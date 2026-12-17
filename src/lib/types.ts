@@ -64,6 +64,7 @@ export type Sale = {
   discount: number;
   payment_method: PaymentMethod;
   status: "concluida" | "cancelada";
+  notes?: string;
   sold_at: string;
   items: SaleItem[];
 };

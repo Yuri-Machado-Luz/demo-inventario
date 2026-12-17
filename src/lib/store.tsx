@@ -45,6 +45,7 @@ type Store = {
     lines: CartLine[],
     discount: number,
     payment: PaymentMethod,
+    notes?: string,
   ) => { sale?: Sale; error?: string };
   cancelSale: (saleId: string) => void;
   restoreSeed: () => void;
@@ -192,7 +193,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   );
 
   const createSale = useCallback(
-    (lines: CartLine[], discount: number, payment: PaymentMethod) => {
+    (lines: CartLine[], discount: number, payment: PaymentMethod, notes?: string) => {
       let result: { sale?: Sale; error?: string } = {};
       setData((prev) => {
         const byId = new Map(prev.products.map((p) => [p.id, p]));
@@ -240,6 +241,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
           discount: round2(appliedDiscount),
           payment_method: subtotal === 0 ? "outro" : payment,
           status: "concluida",
+          notes: notes?.trim() || undefined,
           sold_at: now,
           items,
         };
