@@ -226,7 +226,7 @@ export default function RelatorioPage() {
     URL.revokeObjectURL(url);
   };
 
-  if (!ready) return <p className="empty">Carregando…</p>;
+  if (!ready) return <p className="empty" role="status">Carregando…</p>;
 
   return (
     <>

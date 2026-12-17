@@ -6,7 +6,7 @@ import { useMemo, useState } from "react";
 import { useStore } from "@/lib/store";
 import { formatBRL, formatDateTime } from "@/lib/format";
 import { movementTypeLabel, type MovementType } from "@/lib/types";
-import { CostBadge, LowStockBadge, MarginText } from "@/components/ui";
+import { CostBadge, EmptyState, LowStockBadge, MarginText } from "@/components/ui";
 import { ProductForm } from "@/components/ProductForm";
 
 export default function ProdutoPage() {
@@ -28,13 +28,13 @@ export default function ProdutoPage() {
     [data.movements, params.id],
   );
 
-  if (!ready) return <p className="empty">Carregando…</p>;
+  if (!ready) return <p className="empty" role="status">Carregando…</p>;
   if (!product) {
     return (
       <>
         <h1 className="display">Produto não encontrado</h1>
         <p className="lede">
-          Ele pode ter sido apagado ao restaurar os dados de exemplo.{" "}
+          O registro não existe nos dados atuais desta demonstração.{" "}
           <Link href="/produtos" style={{ color: "var(--primary-text)" }}>
             Voltar para produtos
           </Link>
@@ -177,7 +177,7 @@ export default function ProdutoPage() {
       <h2 className="section">Histórico de movimentações</h2>
       <div className="card">
         {history.length === 0 ? (
-          <p className="empty">Nenhuma movimentação registrada.</p>
+          <EmptyState title="Nenhuma movimentação registrada" text="Entradas, saídas, ajustes e vendas deste produto aparecem aqui." />
         ) : (
           <div className="table-scroll">
             <table>

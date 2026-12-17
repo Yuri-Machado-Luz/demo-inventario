@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { useStore } from "@/lib/store";
 import { formatBRL } from "@/lib/format";
-import { CostBadge, LowStockBadge, MarginPct, MarginText, ProfitTag } from "@/components/ui";
+import { CostBadge, EmptyState, LowStockBadge, MarginPct, MarginText, ProfitTag } from "@/components/ui";
 import { unitMargin } from "@/lib/format";
 import { ProductForm } from "@/components/ProductForm";
 
@@ -47,7 +47,7 @@ export default function ProdutosPage() {
       .sort((a, b) => a.name.localeCompare(b.name, "pt-BR"));
   }, [data.products, search, showArchived, onlyGifts, onlyPending, onlyLow]);
 
-  if (!ready) return <p className="empty">Carregando…</p>;
+  if (!ready) return <p className="empty" role="status">Carregando…</p>;
 
   const chips = [
     { label: "Arquivados", pressed: showArchived, toggle: () => setShowArchived((v) => !v) },
@@ -139,11 +139,18 @@ export default function ProdutosPage() {
 
       {products.length === 0 ? (
         <div className="card">
-          <p className="empty">
-            {hasFilters
-              ? "Nenhum produto com os filtros atuais."
-              : "Nenhum produto cadastrado."}
-          </p>
+          <EmptyState
+            title={
+              hasFilters
+                ? "Nenhum produto com os filtros atuais"
+                : "Nenhum produto cadastrado"
+            }
+            text={
+              hasFilters
+                ? "Ajuste a busca ou limpe os filtros."
+                : "Cadastre o primeiro produto para começar."
+            }
+          />
         </div>
       ) : (
         <>

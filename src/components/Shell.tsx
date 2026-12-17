@@ -9,7 +9,7 @@ import { Logo } from "./Logo";
 const items = [
   {
     href: "/",
-    label: "Início",
+    label: "Painel",
     match: (p: string) => p === "/",
     icon: (
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden>
@@ -101,6 +101,20 @@ function DemoModal({ onClose }: { onClose: () => void }) {
 export function Shell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname() ?? "/";
   const [showModal, setShowModal] = useState(false);
+
+  useEffect(() => {
+    const titles: [RegExp, string][] = [
+      [/^\/$/, "Painel"],
+      [/^\/produtos/, "Produtos"],
+      [/^\/vendas/, "Vendas"],
+      [/^\/relatorio/, "Relatório de vendas"],
+      [/^\/glossario/, "Glossário"],
+    ];
+    const title = titles.find(([pattern]) => pattern.test(pathname))?.[1];
+    document.title = title
+      ? `${title} · Inventário — demonstração`
+      : "Inventário — demonstração";
+  }, [pathname]);
 
   useEffect(() => {
     try {

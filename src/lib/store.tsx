@@ -20,7 +20,8 @@ import { emptyData, seedData } from "./seed";
 import { round2 } from "./format";
 
 const STORAGE_KEY = "demo-inventario:v1";
-export const DEMO_ACK_KEY = "demo-inventario:aviso-aceito";
+// v2: texto do aviso revisado em 17/12/2026, modal aparece de novo.
+export const DEMO_ACK_KEY = "demo-inventario:aviso-aceito:v2";
 
 export type ProductInput = Pick<
   Product,

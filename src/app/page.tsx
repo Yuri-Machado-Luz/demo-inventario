@@ -7,7 +7,7 @@ import { summarizeProfit } from "@/lib/profit";
 import { todayRangeSp } from "@/lib/dates";
 import { formatBRL, formatDateTime } from "@/lib/format";
 import { paymentMethodLabel } from "@/lib/types";
-import { CostBadge, LowStockBadge, MarginPct, PartialMark, ProfitTag } from "@/components/ui";
+import { CostBadge, EmptyState, LowStockBadge, MarginPct, PartialMark, ProfitTag } from "@/components/ui";
 
 export default function PainelPage() {
   const { ready, data, restoreSeed, clearAll } = useStore();
@@ -32,7 +32,7 @@ export default function PainelPage() {
   );
   const recentSales = data.sales.slice(0, 5);
 
-  if (!ready) return <p className="empty">Carregando…</p>;
+  if (!ready) return <p className="empty" role="status">Carregando…</p>;
 
   return (
     <>
@@ -121,10 +121,15 @@ export default function PainelPage() {
       <h2 className="section">Vendas recentes</h2>
       <div className="card">
         {recentSales.length === 0 ? (
-          <p className="empty">
-            Nenhuma venda registrada. Abra <Link href="/vendas">Vendas</Link>{" "}
-            para registrar a primeira.
-          </p>
+          <EmptyState
+            title="Nenhuma venda registrada"
+            text="Registre a primeira venda no ponto de venda."
+            action={
+              <Link href="/vendas" className="btn btn-ghost btn-small">
+                Nova venda
+              </Link>
+            }
+          />
         ) : (
           <div className="rows">
             {recentSales.map((sale) => (

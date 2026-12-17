@@ -624,3 +624,12 @@ a.product-row-card { display: flex; }
   margin-left: auto; display: inline-flex; align-items: center; min-height: 2.75rem;
   font-weight: 650; text-decoration: underline; text-underline-offset: 3px; color: inherit;
 }
+
+/* Consistência: alvos de toque e foco visível */
+.btn-small { min-height: 2.75rem; }
+.qty-controls button { width: 2.75rem; height: 2.75rem; }
+.about-link { min-height: 2.75rem; }
+a:focus-visible, button:focus-visible, summary:focus-visible {
+  outline: 2px solid var(--primary-text);
+  outline-offset: 2px;
+}

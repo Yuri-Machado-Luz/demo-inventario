@@ -184,7 +184,7 @@ export default function VendasPage() {
     );
   }
 
-  if (!ready) return <p className="empty">Carregando…</p>;
+  if (!ready) return <p className="empty" role="status">Carregando…</p>;
 
   const cartPanel = (
     <div className="cart-panel">
