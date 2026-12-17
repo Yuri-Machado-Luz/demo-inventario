@@ -238,7 +238,7 @@ export default function RelatorioPage() {
         <div className="page-actions">
           <button
             type="button"
-            className="btn btn-ghost"
+            className="btn btn-ghost btn-export"
             onClick={exportCsv}
             disabled={sales.length === 0}
           >
@@ -247,31 +247,42 @@ export default function RelatorioPage() {
         </div>
       </div>
 
-      <div className="toolbar" role="group" aria-label="Período">
-        {periods.map((p) => (
-          <button
-            key={p.key}
-            type="button"
-            className="chip"
-            aria-pressed={periodKey === p.key}
-            onClick={() => setPeriodKey(p.key)}
-          >
-            {periodKey === p.key ? <span aria-hidden className="chip-check">✓</span> : null}
-            {p.label}
-          </button>
-        ))}
-      </div>
-
-      {periodKey === "custom" ? (
-        <div className="card period-card">
-          <div className="toolbar" style={{ marginBottom: 0 }}>
+      <div className="card report-controls">
+        <div className="toolbar report-periods" role="group" aria-label="Período">
+          {periods.map((p) => (
+            <button
+              key={p.key}
+              type="button"
+              className="chip report-chip"
+              aria-pressed={periodKey === p.key}
+              onClick={() => {
+                if (p.key === "custom" && (!from || !to)) {
+                  setFrom(period.fromDate);
+                  setTo(period.toDate);
+                }
+                setPeriodKey(p.key);
+              }}
+            >
+              <span
+                aria-hidden
+                className="chip-check"
+                style={{ visibility: periodKey === p.key ? "visible" : "hidden" }}
+              >
+                ✓
+              </span>
+              {p.label}
+            </button>
+          ))}
+        </div>
+        <div className="report-dates">
           <div className="field">
             <label htmlFor="rel-from">De</label>
             <input
               id="rel-from"
               className="input"
               type="date"
-              value={from}
+              value={periodKey === "custom" ? from : period.fromDate}
+              disabled={periodKey !== "custom"}
               onChange={(e) => setFrom(e.target.value)}
             />
           </div>
@@ -281,18 +292,18 @@ export default function RelatorioPage() {
               id="rel-to"
               className="input"
               type="date"
-              value={to}
+              value={periodKey === "custom" ? to : period.toDate}
+              disabled={periodKey !== "custom"}
               onChange={(e) => setTo(e.target.value)}
             />
           </div>
-          </div>
-          {from && to && from > to ? (
-            <p className="field-error" role="alert" style={{ marginTop: "0.7rem" }}>
-              A data inicial precisa ser anterior à data final.
-            </p>
-          ) : null}
+          <p className="field-error report-date-error" role="alert">
+            {periodKey === "custom" && from && to && from > to
+              ? "A data inicial precisa ser anterior à data final."
+              : "\u00a0"}
+          </p>
         </div>
-      ) : null}
+      </div>
 
       {profit.hasPending ? (
         <p className="notice" style={{ marginBottom: "1rem", display: "flex", flexWrap: "wrap", gap: "0.4rem 0.8rem", alignItems: "center" }}>
