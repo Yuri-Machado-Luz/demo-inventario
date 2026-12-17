@@ -52,6 +52,18 @@ const items = [
       </svg>
     ),
   },
+  {
+    href: "/glossario",
+    label: "Glossário",
+    match: (p: string) => p.startsWith("/glossario"),
+    icon: (
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden>
+        <path d="M5 4h13a1 1 0 0 1 1 1v15H6a1 1 0 0 1-1-1V4Z" strokeLinejoin="round" />
+        <path d="M5 19a1 1 0 0 1 1-1h13" strokeLinejoin="round" />
+        <path d="M9 8h6M9 12h4" strokeLinecap="round" />
+      </svg>
+    ),
+  },
 ];
 
 function DemoModal({ onClose }: { onClose: () => void }) {

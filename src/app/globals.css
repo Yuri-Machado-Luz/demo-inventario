@@ -86,7 +86,7 @@ h2.section { font-size: 1.05rem; margin: 2rem 0 0.75rem; }
   padding-bottom: env(safe-area-inset-bottom);
 }
 @media (min-width: 768px) { .bottomnav { display: none; } }
-.bottomnav-inner { display: grid; grid-template-columns: repeat(4, 1fr); max-width: 32rem; margin: 0 auto; }
+.bottomnav-inner { display: grid; grid-template-columns: repeat(5, 1fr); max-width: 32rem; margin: 0 auto; }
 .bottomnav a {
   display: flex; flex-direction: column; align-items: center; gap: 0.2rem;
   padding: 0.6rem 0 0.7rem; font-size: 0.72rem; font-weight: 500;
@@ -436,3 +436,17 @@ dl.totals .grand dt { color: var(--foreground); }
   margin-top: 3rem; padding-top: 1.2rem; border-top: 1px solid var(--border);
   color: var(--muted-foreground); font-size: 0.87rem; line-height: 1.6;
 }
+
+/* Glossário */
+.glossary { margin: 0; display: flex; flex-direction: column; }
+.glossary-item {
+  padding: 0.95rem 0.2rem; border-bottom: 1px solid var(--border);
+}
+.glossary-item:last-child { border-bottom: 0; }
+.glossary-item dt { font-weight: 650; margin: 0 0 0.3rem; }
+.glossary-item dd {
+  margin: 0; color: var(--muted-foreground); line-height: 1.55; max-width: 68ch;
+}
+.glossary-example { margin-bottom: 0.5rem; }
+.glossary-example-text { margin: 0; line-height: 1.6; color: var(--muted-foreground); }
+.glossary-example-text strong { color: var(--foreground); font-variant-numeric: tabular-nums; }
