@@ -8,9 +8,25 @@ const inter = Inter({ subsets: ["latin"], variable: "--font-sans" });
 const fraunces = Fraunces({ subsets: ["latin"], variable: "--font-display" });
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://demo-inventario.yunilib.com"),
   title: "Inventário — demonstração",
   description:
     "Demonstração local de sistema de inventário e vendas. Os dados ficam apenas no seu navegador.",
+  openGraph: {
+    title: "Inventário — demonstração",
+    description:
+      "Demonstração local de sistema de inventário e vendas. Os dados ficam apenas no seu navegador.",
+    url: "https://demo-inventario.yunilib.com",
+    siteName: "Inventário — demonstração",
+    locale: "pt_BR",
+    type: "website",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Inventário — demonstração",
+    description:
+      "Demonstração local de sistema de inventário e vendas. Os dados ficam apenas no seu navegador.",
+  },
 };
 
 export default function RootLayout({
