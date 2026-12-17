@@ -512,7 +512,7 @@ a.card:hover { border-color: rgba(246, 70, 70, 0.55); }
 
 /* Chips e alvos de toque */
 .chip { min-height: 2.75rem; display: inline-flex; align-items: center; gap: 0.4rem; }
-.chip .chip-check { font-weight: 800; color: var(--primary-text); }
+.chip .chip-check { font-weight: 800; color: var(--primary-text); width: 1rem; flex: none; text-align: center; }
 .btn { min-height: 3rem; }
 .topnav a { display: inline-flex; align-items: center; min-height: 2.75rem; }
 .bottomnav a { position: relative; }
@@ -657,6 +657,25 @@ a:focus-visible, button:focus-visible, summary:focus-visible {
 }
 @media (max-width: 480px) {
   .btn-export { width: 9.5rem; }
-  .report-chip { flex-basis: 7.5rem; }
+  /* Períodos em grade fixa 3 + 2: todos visíveis, sem rolagem lateral */
+  .report-periods {
+    display: grid; grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 0.5rem; overflow-x: visible; padding-bottom: 0;
+  }
+  .report-chip {
+    grid-column: span 2; min-width: 0; padding: 0.45rem 0.4rem;
+    white-space: nowrap;
+  }
+  .report-chip:nth-child(n + 4) { grid-column: span 3; }
   .report-dates { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .report-dates .field { min-width: 0; }
+  .report-dates .input { padding: 0.7rem 0.55rem; font-size: 0.92rem; }
+}
+
+/* Detalhe do produto: ações centralizadas, arquivar no fim */
+.form-actions { display: flex; justify-content: center; }
+.archive-zone {
+  margin-top: 2rem; padding-top: 1.25rem; border-top: 1px solid var(--border);
+  display: flex; flex-direction: column; align-items: center; gap: 0.6rem;
+  text-align: center;
 }

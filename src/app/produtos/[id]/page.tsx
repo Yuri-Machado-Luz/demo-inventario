@@ -98,19 +98,6 @@ export default function ProdutoPage() {
               setSaved(true);
             }}
           />
-          <p style={{ marginTop: "1rem" }}>
-            <button
-              type="button"
-              className="btn btn-ghost btn-small"
-              onClick={() => setProductActive(product.id, !product.active)}
-            >
-              {product.active ? "Arquivar produto" : "Reativar produto"}
-            </button>
-          </p>
-          <p className="hint">
-            Arquivar tira o produto das vendas e das listas, sem apagar o
-            histórico.
-          </p>
         </div>
 
         <div className="card">
@@ -165,7 +152,7 @@ export default function ProdutoPage() {
                 {message}
               </p>
             ) : null}
-            <div className="full">
+            <div className="full form-actions">
               <button type="submit" className="btn">
                 Registrar movimentação
               </button>
@@ -207,6 +194,20 @@ export default function ProdutoPage() {
             </table>
           </div>
         )}
+      </div>
+
+      <div className="archive-zone">
+        <button
+          type="button"
+          className={`btn btn-ghost${product.active ? " btn-danger-ghost" : ""}`}
+          onClick={() => setProductActive(product.id, !product.active)}
+        >
+          {product.active ? "Arquivar produto" : "Reativar produto"}
+        </button>
+        <p className="hint">
+          Arquivar tira o produto das vendas e das listas, sem apagar o
+          histórico.
+        </p>
       </div>
     </>
   );

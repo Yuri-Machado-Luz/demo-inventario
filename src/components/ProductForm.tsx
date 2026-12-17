@@ -135,7 +135,7 @@ export function ProductForm({
           {error}
         </p>
       ) : null}
-      <div className="full">
+      <div className="full form-actions">
         <button type="submit" className="btn">
           {submitLabel}
         </button>
