@@ -40,7 +40,14 @@ export function TrendChart({ data }: { data: TrendPoint[] }) {
   const totalProfit = data.reduce((sum, p) => sum + p.lucro, 0);
   const profitColor = totalProfit < 0 ? "#fda4af" : "#6ee7b7";
   const ticks = [max, min + span / 2, min];
-  const labelStep = Math.max(1, Math.ceil(data.length / 8));
+  // No máximo 6 rótulos, distribuídos incluindo primeiro e último,
+  // para não sobrepor no mobile nem colar o penúltimo no último.
+  const labelCount = Math.min(data.length, 6);
+  const labelIndices = new Set(
+    Array.from({ length: labelCount }, (_, i) =>
+      labelCount <= 1 ? 0 : Math.round((i * (data.length - 1)) / (labelCount - 1)),
+    ),
+  );
   const point = active !== null ? data[active] : null;
 
   return (
@@ -75,8 +82,14 @@ export function TrendChart({ data }: { data: TrendPoint[] }) {
         <path d={line("faturamento")} fill="none" stroke="#f64646" strokeWidth={2} />
         <path d={line("lucro")} fill="none" stroke={profitColor} strokeWidth={2} />
         {data.map((p, i) =>
-          i % labelStep === 0 || i === data.length - 1 ? (
-            <text key={p.label + i} x={x(i)} y={height - 6} textAnchor="middle" className="trend-axis">
+          labelIndices.has(i) ? (
+            <text
+              key={p.label + i}
+              x={x(i)}
+              y={height - 6}
+              textAnchor={i === data.length - 1 ? "end" : "middle"}
+              className="trend-axis"
+            >
               {p.label}
             </text>
           ) : null,

@@ -93,13 +93,6 @@ export default function ProdutosPage() {
               aria-pressed={chip.pressed}
               onClick={chip.toggle}
             >
-              <span
-                aria-hidden
-                className="chip-check"
-                style={{ visibility: chip.pressed ? "visible" : "hidden" }}
-              >
-                ✓
-              </span>
               {chip.label}
             </button>
           ))}

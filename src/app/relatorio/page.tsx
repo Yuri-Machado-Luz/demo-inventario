@@ -263,13 +263,6 @@ export default function RelatorioPage() {
                 setPeriodKey(p.key);
               }}
             >
-              <span
-                aria-hidden
-                className="chip-check"
-                style={{ visibility: periodKey === p.key ? "visible" : "hidden" }}
-              >
-                ✓
-              </span>
               {p.label}
             </button>
           ))}
