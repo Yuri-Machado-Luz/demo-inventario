@@ -4,7 +4,8 @@ import { useMemo, useState } from "react";
 import { useStore } from "@/lib/store";
 import { summarizeProfit } from "@/lib/profit";
 import { resolvePeriod, type PeriodKey } from "@/lib/dates";
-import { formatBRL, formatPct, round2 } from "@/lib/format";
+import { formatBRL, formatDateTime, round2 } from "@/lib/format";
+import { MarginPct, PartialMark, ProfitTag } from "@/components/ui";
 import { paymentMethodLabel, type PaymentMethod } from "@/lib/types";
 
 const periods: { key: PeriodKey; label: string }[] = [
@@ -47,6 +48,11 @@ export default function RelatorioPage() {
 
   const profit = summarizeProfit(sales);
   const averageTicket = sales.length ? profit.revenue / sales.length : 0;
+  const totalDiscount = round2(sales.reduce((sum, s) => sum + s.discount, 0));
+  const itemsSold = sales.reduce(
+    (sum, s) => sum + s.items.reduce((n, i) => n + i.quantity, 0),
+    0,
+  );
 
   const byPayment = useMemo(() => {
     const map = new Map<PaymentMethod, { count: number; total: number }>();
@@ -91,6 +97,8 @@ export default function RelatorioPage() {
     }
     return [...map.values()].sort((a, b) => b.revenue - a.revenue);
   }, [sales]);
+
+  const rankingMax = Math.max(0, ...ranking.map((e) => e.revenue));
 
   const exportCsv = () => {
     const header = [
@@ -153,6 +161,7 @@ export default function RelatorioPage() {
             aria-pressed={periodKey === p.key}
             onClick={() => setPeriodKey(p.key)}
           >
+            {periodKey === p.key ? <span aria-hidden className="chip-check">✓</span> : null}
             {p.label}
           </button>
         ))}
@@ -185,40 +194,84 @@ export default function RelatorioPage() {
       ) : null}
 
       {profit.hasPending ? (
-        <p className="notice" style={{ marginBottom: "1rem" }}>
-          {profit.pendingQuantity} item(ns) vendido(s) com custo pendente ficam
-          fora do CMV e do lucro. O lucro abaixo é parcial até o custo ser
-          incluído no cadastro.
+        <p className="notice" style={{ marginBottom: "1rem", display: "flex", flexWrap: "wrap", gap: "0.4rem 0.8rem", alignItems: "center" }}>
+          <PartialMark />
+          <span>
+            {profit.pendingQuantity}{" "}
+            {profit.pendingQuantity === 1
+              ? "item vendido com custo pendente"
+              : "itens vendidos com custo pendente"}
+            . O lucro bruto não inclui o custo{" "}
+            {profit.pendingQuantity === 1 ? "desse item" : "desses itens"}.
+          </span>
         </p>
       ) : null}
 
-      <div className="grid grid-2 grid-4">
-        <div className="card">
-          <p className="stat-label">Faturamento</p>
-          <p className="stat-value">{formatBRL(profit.revenue)}</p>
-          <p className="stat-note">
-            {sales.length} {sales.length === 1 ? "venda" : "vendas"} no período
-          </p>
-        </div>
-        <div className="card">
-          <p className="stat-label">CMV</p>
-          <p className="stat-value">{formatBRL(profit.knownCost)}</p>
-          <p className="stat-note">custo das mercadorias vendidas</p>
-        </div>
-        <div className="card">
-          <p className="stat-label">Lucro bruto</p>
-          <p className="stat-value">{formatBRL(profit.profit)}</p>
-          <p className="stat-note">
-            margem <span className="pct">{formatPct(profit.marginPct)}</span>
-            {profit.giftQuantity > 0
-              ? ` · ${profit.giftQuantity} brinde(s), ${formatBRL(profit.giftValue)} de tabela`
-              : ""}
-          </p>
-        </div>
-        <div className="card">
-          <p className="stat-label">Ticket médio</p>
-          <p className="stat-value">{formatBRL(averageTicket)}</p>
-          <p className="stat-note">faturamento por venda</p>
+      <div className="report-grid">
+        <section className="card" aria-label="Resumo do período">
+          <p className="stat-label">Resumo do período</p>
+          <dl className="cascade">
+            <div className="line">
+              <dt>Vendas</dt>
+              <dd>{formatBRL(round2(profit.revenue + totalDiscount))}</dd>
+            </div>
+            {totalDiscount > 0 ? (
+              <div className="line">
+                <dt>Descontos</dt>
+                <dd className="negative">− {formatBRL(totalDiscount)}</dd>
+              </div>
+            ) : null}
+            <div className="line subtotal">
+              <dt>Faturamento</dt>
+              <dd>{formatBRL(profit.revenue)}</dd>
+            </div>
+            <div className="line">
+              <dt>
+                Custo das mercadorias
+                {profit.hasPending ? <PartialMark /> : null}
+              </dt>
+              <dd>− {formatBRL(profit.knownCost)}</dd>
+            </div>
+            <div className="line total">
+              <dt>
+                Lucro bruto
+                {profit.hasPending ? <PartialMark /> : null}
+              </dt>
+              <dd>
+                <ProfitTag value={profit.profit} size="lg" />
+                <span className="cascade-note">
+                  <MarginPct pct={profit.marginPct} />
+                  {profit.giftQuantity > 0 ? (
+                    <span className="pct">
+                      {profit.giftQuantity}{" "}
+                      {profit.giftQuantity === 1 ? "item de brinde" : "itens de brinde"}
+                    </span>
+                  ) : null}
+                </span>
+              </dd>
+            </div>
+          </dl>
+        </section>
+        <div className="report-side">
+          <div className="card">
+            <p className="stat-label">Ticket médio</p>
+            <p className="stat-value">{formatBRL(averageTicket)}</p>
+            <p className="stat-note">
+              {sales.length === 0
+                ? "Nenhuma venda no período"
+                : `${sales.length} ${sales.length === 1 ? "venda" : "vendas"} no período`}
+            </p>
+          </div>
+          <div className="card">
+            <p className="stat-label">Itens vendidos</p>
+            <p className="stat-value">{itemsSold - profit.giftQuantity}</p>
+            {profit.giftQuantity > 0 ? (
+              <p className="stat-note">
+                + {profit.giftQuantity}{" "}
+                {profit.giftQuantity === 1 ? "item de brinde" : "itens de brinde"}
+              </p>
+            ) : null}
+          </div>
         </div>
       </div>
 
@@ -229,71 +282,89 @@ export default function RelatorioPage() {
         ) : (
           <div className="rows">
             {byPayment.map(([method, entry]) => (
-              <div className="row" key={method}>
-                <div className="row-main">
-                  <p className="row-title">{paymentMethodLabel[method]}</p>
-                  <p className="row-sub">
-                    {entry.count} {entry.count === 1 ? "venda" : "vendas"}
-                  </p>
+              <div key={method} style={{ padding: "0.7rem 0.2rem", borderBottom: "1px solid var(--border)" }}>
+                <div className="row" style={{ padding: 0, borderBottom: 0 }}>
+                  <div className="row-main">
+                    <p className="row-title">
+                      {paymentMethodLabel[method]}
+                      <span className="payment-share">
+                        {entry.count} {entry.count === 1 ? "venda" : "vendas"}
+                      </span>
+                    </p>
+                  </div>
+                  <div className="row-side money">
+                    <strong>{formatBRL(entry.total)}</strong>
+                    <span className="payment-share">
+                      {profit.revenue > 0
+                        ? `${Math.round((entry.total / profit.revenue) * 100)}%`
+                        : "—"}
+                    </span>
+                  </div>
                 </div>
-                <div className="row-side money">{formatBRL(entry.total)}</div>
+                <div className="bar" aria-hidden>
+                  <span
+                    style={{
+                      width: `${profit.revenue > 0 ? Math.max(4, (entry.total / profit.revenue) * 100) : 0}%`,
+                    }}
+                  />
+                </div>
               </div>
             ))}
           </div>
         )}
       </div>
 
-      <h2 className="section">Ranking de produtos</h2>
+      <h2 className="section">Produtos mais vendidos</h2>
       <div className="card">
         {ranking.length === 0 ? (
           <p className="empty">Nenhum item vendido no período.</p>
         ) : (
           <>
-            <div className="table-scroll">
-              <table>
-                <thead>
-                  <tr>
-                    <th>Produto</th>
-                    <th className="num">Qtd.</th>
-                    <th className="num">Faturamento</th>
-                    <th className="num">CMV</th>
-                    <th className="num">Lucro bruto</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {ranking.map((entry) => {
-                    const itemProfit = round2(entry.revenue - entry.cost);
-                    const margin =
-                      entry.revenue > 0 && entry.pendingQuantity === 0
-                        ? (itemProfit / entry.revenue) * 100
-                        : null;
-                    return (
-                      <tr key={entry.name}>
-                        <td>
-                          {entry.name}
-                          {entry.giftQuantity > 0 ? (
-                            <span className="pct"> · {entry.giftQuantity} de brinde</span>
-                          ) : null}
-                          {entry.pendingQuantity > 0 ? (
-                            <span className="pct">
-                              {" "}
-                              · {entry.pendingQuantity} com custo pendente
-                            </span>
-                          ) : null}
-                        </td>
-                        <td className="num">{entry.quantity}</td>
-                        <td className="num">{formatBRL(entry.revenue)}</td>
-                        <td className="num">{formatBRL(entry.cost)}</td>
-                        <td className="num">
-                          {formatBRL(itemProfit)}{" "}
-                          <span className="pct">({formatPct(margin)})</span>
-                        </td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
-            </div>
+            <ol className="rows" style={{ listStyle: "none", margin: 0, padding: 0 }}>
+              {ranking.map((entry, index) => {
+                const itemProfit = round2(entry.revenue - entry.cost);
+                const margin =
+                  entry.revenue > 0 && entry.pendingQuantity === 0
+                    ? (itemProfit / entry.revenue) * 100
+                    : null;
+                const sold = entry.quantity - entry.giftQuantity;
+                return (
+                  <li className="row" key={entry.name}>
+                    <span className="rank-num" aria-hidden>{index + 1}</span>
+                    <div className="row-main">
+                      <p className="row-title">{entry.name}</p>
+                      <p className="row-sub">
+                        {sold} vendido{sold === 1 ? "" : "s"}
+                        {entry.giftQuantity > 0 ? ` · ${entry.giftQuantity} de brinde` : ""}
+                        {entry.pendingQuantity > 0
+                          ? ` · ${entry.pendingQuantity} com custo pendente`
+                          : ""}
+                      </p>
+                      <div className="bar bar-thin" aria-hidden>
+                        <span
+                          style={{
+                            width: `${rankingMax > 0 ? Math.max(4, (entry.revenue / rankingMax) * 100) : 0}%`,
+                          }}
+                        />
+                      </div>
+                    </div>
+                    <div className="rank-value">
+                      <span className="rank-total">{formatBRL(entry.revenue)}</span>
+                      <span className="rank-profit">
+                        <ProfitTag value={itemProfit} size="sm" />
+                        {entry.pendingQuantity > 0 ? (
+                          <PartialMark />
+                        ) : margin !== null ? (
+                          <span className="pct">
+                            (<MarginPct pct={margin} bare />)
+                          </span>
+                        ) : null}
+                      </span>
+                    </div>
+                  </li>
+                );
+              })}
+            </ol>
             <p className="hint" style={{ marginTop: "0.8rem" }}>
               Lucro por produto antes do desconto da venda; o desconto entra no
               lucro bruto total acima.
@@ -306,6 +377,48 @@ export default function RelatorioPage() {
           </>
         )}
       </div>
+
+      <h2 className="section">Vendas do período</h2>
+      {sales.length === 0 ? (
+        <div className="card">
+          <p className="empty">Nenhuma venda no período.</p>
+        </div>
+      ) : (
+        <ul className="sale-cards">
+          {sales.map((sale) => {
+            const summary = summarizeProfit([sale]);
+            const onlyGifts = sale.items.length > 0 && sale.items.every((i) => i.is_gift);
+            return (
+              <li key={sale.id} className="card sale-card">
+                <div className="sale-head">
+                  <span className="sale-total">{formatBRL(sale.total)}</span>
+                  <span className="sale-meta">
+                    {onlyGifts ? "Somente brindes" : paymentMethodLabel[sale.payment_method]}{" "}
+                    · {formatDateTime(sale.sold_at)}
+                  </span>
+                  {!onlyGifts && sale.items.some((i) => i.is_gift) ? (
+                    <span className="badge badge-brinde">
+                      <span aria-hidden className="badge-dot" />
+                      Com brinde
+                    </span>
+                  ) : null}
+                  <span style={{ marginLeft: "auto", display: "inline-flex", gap: "0.5rem", alignItems: "center" }}>
+                    <ProfitTag value={summary.profit} size="sm" />
+                    {summary.hasPending ? <PartialMark /> : null}
+                  </span>
+                </div>
+                <p className="sale-notes">
+                  {sale.items
+                    .map((i) => `${i.quantity}× ${i.product_name}${i.is_gift ? " (brinde)" : ""}`)
+                    .join(" · ")}
+                  {sale.discount > 0 ? ` · Desconto de ${formatBRL(sale.discount)}` : ""}
+                </p>
+                {sale.notes ? <p className="sale-notes">{sale.notes}</p> : null}
+              </li>
+            );
+          })}
+        </ul>
+      )}
     </>
   );
 }

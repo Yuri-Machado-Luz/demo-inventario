@@ -5,9 +5,9 @@ import { useMemo, useState } from "react";
 import { useStore } from "@/lib/store";
 import { summarizeProfit } from "@/lib/profit";
 import { todayRangeSp } from "@/lib/dates";
-import { formatBRL, formatDateTime, formatPct } from "@/lib/format";
+import { formatBRL, formatDateTime } from "@/lib/format";
 import { paymentMethodLabel } from "@/lib/types";
-import { CostBadge, LowStockBadge } from "@/components/ui";
+import { CostBadge, LowStockBadge, MarginPct, PartialMark, ProfitTag } from "@/components/ui";
 
 export default function PainelPage() {
   const { ready, data, restoreSeed, clearAll } = useStore();
@@ -23,9 +23,11 @@ export default function PainelPage() {
   const profit = summarizeProfit(todaySales);
   const active = data.products.filter((p) => p.active);
   const lowStock = active.filter((p) => p.quantity <= p.min_quantity);
+  const outOfStock = active.filter((p) => p.quantity === 0);
+  const totalItems = active.reduce((sum, p) => sum + p.quantity, 0);
   const pending = active.filter((p) => p.cost_status === "pendente");
   const stockValue = active.reduce(
-    (sum, p) => sum + (p.cost_price ?? 0) * p.quantity,
+    (sum, p) => sum + (p.sale_price ?? 0) * p.quantity,
     0,
   );
   const recentSales = data.sales.slice(0, 5);
@@ -34,52 +36,74 @@ export default function PainelPage() {
 
   return (
     <>
-      <h1 className="display">Painel</h1>
-      <p className="lede">
-        Inventário e vendas da loja de exemplo. Tudo o que você fizer aqui fica
-        salvo apenas neste navegador.
-      </p>
-
-      <div className="grid grid-2 grid-4">
-        <div className="card">
-          <p className="stat-label">Faturamento hoje</p>
-          <p className="stat-value">{formatBRL(profit.revenue)}</p>
-          <p className="stat-note">
-            {todaySales.length} {todaySales.length === 1 ? "venda" : "vendas"}
+      <div className="page-head">
+        <div>
+          <h1 className="display">Painel</h1>
+          <p className="lede">
+            Inventário e vendas da loja de exemplo. Tudo o que você fizer aqui fica
+            salvo apenas neste navegador.
           </p>
         </div>
-        <div className="card">
-          <p className="stat-label">Lucro bruto hoje</p>
-          <p className="stat-value">{formatBRL(profit.profit)}</p>
-          <p className="stat-note">
-            margem <span className="pct">{formatPct(profit.marginPct)}</span>
-            {profit.hasPending
-              ? ` · parcial, ${profit.pendingQuantity} item(ns) com custo pendente`
-              : ""}
-          </p>
-        </div>
-        <div className="card">
-          <p className="stat-label">Produtos ativos</p>
-          <p className="stat-value">{active.length}</p>
-          <p className="stat-note">
-            valor em estoque (custo): {formatBRL(stockValue)}
-          </p>
-        </div>
-        <div className="card">
-          <p className="stat-label">Estoque baixo</p>
-          <p className="stat-value">{lowStock.length}</p>
-          <p className="stat-note">
-            {pending.length} com custo pendente
-          </p>
+        <div className="page-actions">
+          <Link href="/produtos" className="btn btn-ghost">Novo produto</Link>
+          <Link href="/vendas" className="btn">Nova venda</Link>
         </div>
       </div>
 
-      {lowStock.length > 0 ? (
+      <div className="grid grid-2 grid-4" style={{ marginTop: "1.25rem" }}>
+        <Link href="/relatorio" className="card">
+          <p className="stat-label">Vendas hoje</p>
+          <p className="stat-value accent">{formatBRL(profit.revenue)}</p>
+          <p className="stat-note">
+            {todaySales.length === 0
+              ? "Nenhuma venda registrada"
+              : `${todaySales.length} ${todaySales.length === 1 ? "venda" : "vendas"}`}
+          </p>
+        </Link>
+        <Link href="/relatorio" className="card">
+          <p className="stat-label">Lucro bruto hoje</p>
+          <p className="stat-value">
+            <ProfitTag value={profit.profit} size="lg" />
+          </p>
+          <p className="stat-note">
+            <MarginPct pct={profit.marginPct} />
+            {profit.hasPending ? <PartialMark /> : null}
+          </p>
+        </Link>
+        <Link href="/produtos" className="card">
+          <p className="stat-label">Itens em estoque</p>
+          <p className="stat-value">{totalItems}</p>
+          <p className="stat-note">
+            {active.length} {active.length === 1 ? "produto" : "produtos"}
+            {lowStock.length > 0 ? ` · ${lowStock.length} em estoque baixo` : ""}
+          </p>
+        </Link>
+        <Link href="/produtos" className="card">
+          <p className="stat-label">Valor em estoque</p>
+          <p className="stat-value">{formatBRL(stockValue)}</p>
+          <p className="stat-note">pelo preço de venda</p>
+        </Link>
+      </div>
+
+      {pending.length > 0 ? (
+        <Link href="/produtos?pendentes=1" className="alert-link" role="status">
+          <span>
+            {pending.length}{" "}
+            {pending.length === 1
+              ? "produto com custo pendente"
+              : "produtos com custo pendente"}
+            .
+          </span>
+          <span className="alert-action">Informar custos</span>
+        </Link>
+      ) : null}
+
+      {outOfStock.length > 0 ? (
         <>
-          <h2 className="section">Alerta de estoque baixo</h2>
+          <h2 className="section">Esgotados</h2>
           <div className="card">
             <div className="rows">
-              {lowStock.map((p) => (
+              {outOfStock.map((p) => (
                 <div className="row" key={p.id}>
                   <div className="row-main">
                     <p className="row-title">
@@ -115,7 +139,15 @@ export default function PainelPage() {
                       .map((i) => `${i.quantity}× ${i.product_name}${i.is_gift ? " (brinde)" : ""}`)
                       .join(", ")}{" "}
                     {sale.status === "cancelada" ? (
-                      <span className="badge badge-cancelada">Cancelada</span>
+                      <span className="badge badge-cancelada">
+                        <span aria-hidden className="badge-dot" />
+                        Cancelada
+                      </span>
+                    ) : sale.items.some((i) => i.is_gift) ? (
+                      <span className="badge badge-brinde">
+                        <span aria-hidden className="badge-dot" />
+                        Com brinde
+                      </span>
                     ) : null}
                   </p>
                   <p className="row-sub">

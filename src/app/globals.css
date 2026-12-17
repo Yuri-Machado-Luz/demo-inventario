@@ -450,3 +450,138 @@ dl.totals .grand dt { color: var(--foreground); }
 .glossary-example { margin-bottom: 0.5rem; }
 .glossary-example-text { margin: 0; line-height: 1.6; color: var(--muted-foreground); }
 .glossary-example-text strong { color: var(--foreground); font-variant-numeric: tabular-nums; }
+
+/* Rodada de UI/UX do Vira Tempo (16/12), identidade do portfólio */
+:root {
+  --positive: #6ee7b7;
+  --negative: #fda4af;
+}
+.positive { color: var(--positive); }
+.negative { color: var(--negative); }
+
+/* Dinheiro: tipografia tabular com sinal, nunca badge */
+.profit-tag { white-space: nowrap; font-variant-numeric: tabular-nums; font-weight: 650; }
+.profit-sm { font-size: 0.9rem; }
+.profit-md { font-size: 1rem; }
+.profit-lg {
+  font-family: var(--font-display), Georgia, serif;
+  font-size: 1.55rem; font-weight: 700; letter-spacing: 0.01em;
+}
+.profit-tag.is-positive, .margin-pct.is-positive { color: var(--positive); }
+.profit-tag.is-negative, .margin-pct.is-negative { color: var(--negative); }
+.profit-tag.is-neutral { color: var(--foreground); }
+.margin-pct { font-size: 0.82rem; font-weight: 550; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.margin-pct.is-neutral { color: var(--muted-foreground); }
+.partial-mark {
+  display: inline-flex; align-items: center; gap: 0.35rem;
+  font-size: 0.68rem; font-weight: 700; letter-spacing: 0.08em;
+  text-transform: uppercase; color: var(--caution); white-space: nowrap;
+}
+.badge { display: inline-flex; align-items: center; gap: 0.35rem; }
+.badge-dot { width: 0.38rem; height: 0.38rem; border-radius: 999px; background: currentColor; flex-shrink: 0; }
+
+/* Cabeçalho de página com ações */
+.page-head {
+  display: flex; flex-wrap: wrap; align-items: flex-end;
+  justify-content: space-between; gap: 0.75rem;
+}
+.page-head .lede { margin-bottom: 0; }
+.page-actions { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+.page-actions .btn { min-height: 2.75rem; }
+
+/* KPI clicável e valor de destaque */
+a.card { display: block; transition: border-color 200ms ease; }
+a.card:hover { border-color: rgba(246, 70, 70, 0.55); }
+.stat-value.accent { color: var(--primary-text); }
+.stat-value { font-family: var(--font-display), Georgia, serif; font-weight: 700; letter-spacing: 0.01em; }
+.stat-note .partial-mark { margin-left: 0.4rem; }
+
+/* Aviso com ação (custo pendente) */
+.alert-link {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 0.9rem;
+  margin-top: 1.25rem; min-height: 3rem; padding: 0.8rem 1rem;
+  border: 1px solid rgba(232, 168, 39, 0.55); border-radius: var(--radius);
+  background: rgba(232, 168, 39, 0.07); color: #f5d9a0; font-size: 0.92rem;
+  transition: border-color 200ms ease;
+}
+.alert-link:hover { border-color: var(--caution); }
+.alert-link .alert-action {
+  margin-left: auto; display: inline-flex; align-items: center; min-height: 2.75rem;
+  font-weight: 650; text-decoration: underline; text-underline-offset: 3px;
+}
+
+/* Chips e alvos de toque */
+.chip { min-height: 2.75rem; display: inline-flex; align-items: center; gap: 0.4rem; }
+.chip .chip-check { font-weight: 800; color: var(--primary-text); }
+.btn { min-height: 3rem; }
+.topnav a { display: inline-flex; align-items: center; min-height: 2.75rem; }
+.bottomnav a { position: relative; }
+.bottomnav a[aria-current="page"]::after {
+  content: ""; position: absolute; bottom: 0.35rem;
+  width: 1.5rem; height: 0.25rem; border-radius: 999px; background: var(--primary);
+}
+
+/* Produtos: cards tocáveis no mobile, tabela no desktop */
+.search-card { padding: 1rem; margin-bottom: 1rem; }
+.search-card .toolbar { margin-bottom: 0; }
+.search-card .toolbar + .toolbar { margin-top: 0.75rem; }
+.product-cards { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.75rem; }
+.product-row-card {
+  display: flex; align-items: center; justify-content: space-between; gap: 0.9rem;
+  padding: 1rem 1.1rem; transition: border-color 200ms ease;
+}
+.product-row-card:active { border-color: var(--primary-text); }
+.product-row-price {
+  flex-shrink: 0; font-family: var(--font-display), Georgia, serif;
+  font-size: 1.15rem; font-weight: 700; color: var(--primary-text);
+  font-variant-numeric: tabular-nums;
+}
+.products-table { display: none; }
+@media (min-width: 768px) {
+  .product-cards { display: none; }
+  .products-table { display: block; padding: 0.25rem 0.6rem; }
+}
+.products-table td { padding: 0.85rem 0.5rem; }
+.products-table tbody tr { transition: background 150ms ease; }
+.products-table tbody tr:hover { background: var(--secondary); }
+
+/* Relatório em cascata */
+.report-grid { display: grid; gap: 0.9rem; }
+@media (min-width: 1024px) {
+  .report-grid { grid-template-columns: 2fr 1fr; }
+  .report-side { grid-template-columns: 1fr; }
+}
+.report-side { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.9rem; }
+dl.cascade { margin: 0.9rem 0 0; display: flex; flex-direction: column; gap: 0.65rem; font-size: 0.95rem; }
+dl.cascade .line { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; }
+dl.cascade dt { color: var(--muted-foreground); display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
+dl.cascade dd { margin: 0; font-weight: 550; font-variant-numeric: tabular-nums; white-space: nowrap; }
+dl.cascade .subtotal { border-top: 1px solid var(--border); padding-top: 0.65rem; }
+dl.cascade .subtotal dt { color: var(--foreground); font-weight: 650; }
+dl.cascade .subtotal dd {
+  font-family: var(--font-display), Georgia, serif;
+  font-size: 1.3rem; font-weight: 700; color: var(--primary-text);
+}
+dl.cascade .total { border-top: 1px solid var(--border); padding-top: 0.75rem; }
+dl.cascade .total dt { color: var(--foreground); font-weight: 650; }
+dl.cascade .total dd { text-align: right; }
+.cascade-note { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 0.3rem 0.6rem; margin-top: 0.25rem; }
+
+/* Barras de participação e ranking */
+.bar { height: 0.6rem; border-radius: 999px; background: var(--secondary); overflow: hidden; margin-top: 0.5rem; }
+.bar > span { display: block; height: 100%; border-radius: 999px; background: linear-gradient(90deg, #7a1010, var(--primary)); }
+.bar-thin { height: 0.4rem; margin-top: 0.45rem; }
+.rank-num {
+  display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+  width: 2rem; height: 2rem; border-radius: 999px;
+  border: 1px solid rgba(246, 70, 70, 0.5);
+  font-family: var(--font-display), Georgia, serif; font-weight: 700; color: var(--primary-text);
+}
+.rank-value { text-align: right; flex-shrink: 0; }
+.rank-value .rank-total {
+  display: block; font-family: var(--font-display), Georgia, serif;
+  font-weight: 700; font-variant-numeric: tabular-nums;
+}
+.rank-value .rank-profit { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 0.3rem 0.5rem; margin-top: 0.3rem; }
+.payment-share { color: var(--muted-foreground); font-size: 0.82rem; margin-left: 0.5rem; font-variant-numeric: tabular-nums; }
+a.product-row-card { display: flex; }
