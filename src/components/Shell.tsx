@@ -90,6 +90,10 @@ function DemoModal({ onClose }: { onClose: () => void }) {
         <p>
           Não utilize esta versão para cadastrar dados reais da sua operação.
         </p>
+        <p>
+          A aplicação foi desenvolvida para uso em dispositivos móveis e pode
+          não estar adequada ao uso em desktop.
+        </p>
         <button type="button" className="btn" onClick={onClose} autoFocus>
           Acessar demonstração
         </button>

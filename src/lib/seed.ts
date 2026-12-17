@@ -44,7 +44,7 @@ export function seedData(): DemoData {
     product("p-mouse", "Mouse sem fio", 17, 6, 41, 99.9),
     product("p-teclado", "Teclado mecânico ABNT2", 6, 4, 145, 329.9),
     product("p-luminaria", "Luminária de mesa LED", 12, 5, 38, 89.9),
-    product("p-adesivo", "Adesivo decorativo (brinde)", 120, 20, 0, 5, "brinde"),
+    product("p-adesivo", "Adesivo", 120, 20, 0, 5, "brinde"),
     product("p-capa", "Capa de celular transparente", 30, 10, null, 39.9, "pendente"),
     product("p-agenda", "Agenda 2026 capa dura", 0, 5, 21, 54.9),
   ];
