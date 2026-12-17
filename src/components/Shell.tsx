@@ -1,0 +1,157 @@
+"use client";
+
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { useEffect, useState } from "react";
+import { DEMO_ACK_KEY } from "@/lib/store";
+import { Logo } from "./Logo";
+
+const items = [
+  {
+    href: "/",
+    label: "Início",
+    match: (p: string) => p === "/",
+    icon: (
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden>
+        <path d="M3 11.5 12 4l9 7.5" strokeLinecap="round" strokeLinejoin="round" />
+        <path d="M5.5 10v9h13v-9" strokeLinecap="round" strokeLinejoin="round" />
+        <path d="M10 19v-5h4v5" strokeLinecap="round" strokeLinejoin="round" />
+      </svg>
+    ),
+  },
+  {
+    href: "/produtos",
+    label: "Produtos",
+    match: (p: string) => p.startsWith("/produtos"),
+    icon: (
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden>
+        <path d="M12 3 4 7v10l8 4 8-4V7l-8-4Z" strokeLinejoin="round" />
+        <path d="M4 7l8 4 8-4M12 11v10" strokeLinejoin="round" />
+      </svg>
+    ),
+  },
+  {
+    href: "/vendas",
+    label: "Vendas",
+    match: (p: string) => p === "/vendas",
+    icon: (
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden>
+        <path d="M4 5h2l2.2 11.2a1.8 1.8 0 0 0 1.8 1.3h7.9a1.8 1.8 0 0 0 1.8-1.4L21 8H7" strokeLinecap="round" strokeLinejoin="round" />
+        <circle cx="10" cy="21" r="1" fill="currentColor" stroke="none" />
+        <circle cx="18" cy="21" r="1" fill="currentColor" stroke="none" />
+      </svg>
+    ),
+  },
+  {
+    href: "/relatorio",
+    label: "Relatório",
+    match: (p: string) => p.startsWith("/relatorio"),
+    icon: (
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden>
+        <path d="M4 20V10M10 20V4M16 20v-8M22 20H2" strokeLinecap="round" />
+      </svg>
+    ),
+  },
+];
+
+function DemoModal({ onClose }: { onClose: () => void }) {
+  return (
+    <div className="modal-backdrop" role="presentation">
+      <div
+        className="modal"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="demo-modal-title"
+      >
+        <span className="demo-badge">Demonstração</span>
+        <h2 id="demo-modal-title">Inventário — versão de demonstração</h2>
+        <p>
+          Esta é uma <strong>demonstração local</strong> do sistema de
+          inventário e vendas. Os dados de exemplo e tudo o que você alterar
+          ficam salvos <strong>apenas neste navegador</strong> (localStorage).
+        </p>
+        <p>
+          Nada é enviado para servidor e nenhuma informação sai do seu
+          aparelho. Limpar os dados do navegador apaga tudo.
+        </p>
+        <p>
+          Por isso, <strong>não use esta versão para fins profissionais</strong>{" "}
+          nem cadastre dados reais da sua loja aqui.
+        </p>
+        <button type="button" className="btn" onClick={onClose} autoFocus>
+          Entendi, abrir a demonstração
+        </button>
+      </div>
+    </div>
+  );
+}
+
+export function Shell({ children }: { children: React.ReactNode }) {
+  const pathname = usePathname() ?? "/";
+  const [showModal, setShowModal] = useState(false);
+
+  useEffect(() => {
+    try {
+      if (!localStorage.getItem(DEMO_ACK_KEY)) setShowModal(true);
+    } catch {
+      setShowModal(true);
+    }
+  }, []);
+
+  const closeModal = () => {
+    try {
+      localStorage.setItem(DEMO_ACK_KEY, "1");
+    } catch {
+      // segue sem persistir o aceite
+    }
+    setShowModal(false);
+  };
+
+  return (
+    <>
+      <header className="header">
+        <div className="header-inner">
+          <Logo />
+          <span className="demo-badge">Demonstração</span>
+          <nav className="topnav" aria-label="Principal">
+            {items.map((item) => (
+              <Link
+                key={item.href}
+                href={item.href}
+                aria-current={item.match(pathname) ? "page" : undefined}
+              >
+                {item.label}
+              </Link>
+            ))}
+          </nav>
+          <button
+            type="button"
+            className="about-link"
+            onClick={() => setShowModal(true)}
+          >
+            Sobre esta demo
+          </button>
+        </div>
+      </header>
+
+      <main className="wrap">{children}</main>
+
+      <nav className="bottomnav" aria-label="Principal">
+        <div className="bottomnav-inner">
+          {items.map((item) => (
+            <Link
+              key={item.href}
+              href={item.href}
+              aria-current={item.match(pathname) ? "page" : undefined}
+            >
+              {item.icon}
+              {item.label}
+            </Link>
+          ))}
+        </div>
+      </nav>
+
+      {showModal ? <DemoModal onClose={closeModal} /> : null}
+    </>
+  );
+}

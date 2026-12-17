@@ -1,0 +1,30 @@
+import type { Metadata } from "next";
+import { Fraunces, Inter } from "next/font/google";
+import { StoreProvider } from "@/lib/store";
+import { Shell } from "@/components/Shell";
+import "./globals.css";
+
+const inter = Inter({ subsets: ["latin"], variable: "--font-sans" });
+const fraunces = Fraunces({ subsets: ["latin"], variable: "--font-display" });
+
+export const metadata: Metadata = {
+  title: "Inventário — demonstração",
+  description:
+    "Demonstração local de sistema de inventário e vendas. Os dados ficam apenas no seu navegador.",
+};
+
+export default function RootLayout({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
+  return (
+    <html lang="pt-BR" className={`${inter.variable} ${fraunces.variable}`}>
+      <body>
+        <StoreProvider>
+          <Shell>{children}</Shell>
+        </StoreProvider>
+      </body>
+    </html>
+  );
+}
