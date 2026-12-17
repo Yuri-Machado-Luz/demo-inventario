@@ -451,7 +451,7 @@ export default function VendasPage() {
                         aria-label={`Adicionar ${product.name} à venda`}
                         className="product-card-main"
                       >
-                        <span className="product-name">{product.name}</span>
+                        <span className="product-name" title={product.name}>{product.name}</span>
                         <span>
                           <span className="product-price money">
                             {noPrice ? "Sem preço" : formatBRL(product.sale_price)}
