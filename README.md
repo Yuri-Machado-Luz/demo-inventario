@@ -9,7 +9,25 @@ relatório de faturamento, CMV e lucro bruto.
 exemplo fictícios. Nada é enviado para lugar nenhum, e limpar os dados do
 navegador apaga tudo. Não use esta versão para fins profissionais.
 
-Hospedagem: demo-inventario.yunilib.com
+Hospedagem: https://demo-inventario.yunilib.com
+
+## Diferenças para o sistema real
+
+A interface e as regras de cálculo são as mesmas do sistema em uso na loja.
+O que muda é a infraestrutura:
+
+| | Sistema real | Esta demonstração |
+| --- | --- | --- |
+| Banco de dados | PostgreSQL (Supabase), com regras de acesso por linha | Sem banco: `localStorage` do navegador |
+| Login | E-mail e senha, cadastro fechado, usuários da loja | Sem login, abre direto |
+| API | API própria para agentes, com chaves e registro de uso | Sem API e sem backend |
+| Sincronização | Mesmos dados em qualquer aparelho | Dados presos a um navegador só |
+| Dados | Produtos e vendas reais da loja | Dados de exemplo fictícios, restauráveis |
+| Instalação | PWA instalável no celular | Só a página, sem instalação |
+
+Na prática: a demonstração serve para conhecer e testar o sistema. Fechar o
+navegador mantém os dados naquele aparelho, mas limpar os dados do navegador
+apaga tudo, e nada do que for feito aqui aparece em outro lugar.
 
 ## Como rodar
 
@@ -33,6 +51,7 @@ Depois abra http://localhost:3000.
   cancelamento com restauração do estoque
 - Relatório por período: faturamento, CMV, lucro bruto, ticket médio, por
   forma de pagamento, ranking de produtos e exportação em CSV
+- Glossário dos termos usados nas telas (CMV, margem, ticket médio etc.)
 - Botões para restaurar os dados de exemplo ou limpar tudo
 
 ## Stack
