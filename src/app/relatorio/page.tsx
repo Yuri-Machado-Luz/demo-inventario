@@ -5,8 +5,15 @@ import { useStore } from "@/lib/store";
 import { summarizeProfit } from "@/lib/profit";
 import { resolvePeriod, type PeriodKey } from "@/lib/dates";
 import { formatBRL, formatDateTime, round2 } from "@/lib/format";
-import { MarginPct, PartialMark, ProfitTag } from "@/components/ui";
-import { paymentMethodLabel, type PaymentMethod } from "@/lib/types";
+import Link from "next/link";
+import { EmptyState, MarginPct, PartialMark, ProfitTag } from "@/components/ui";
+import { TrendChart, type TrendPoint } from "@/components/TrendChart";
+import {
+  costStatusLabel,
+  paymentMethodLabel,
+  type PaymentMethod,
+  type Sale,
+} from "@/lib/types";
 
 const periods: { key: PeriodKey; label: string }[] = [
   { key: "hoje", label: "Hoje" },
@@ -19,6 +26,60 @@ const periods: { key: PeriodKey; label: string }[] = [
 function csvCell(value: string | number): string {
   const text = String(value);
   return /[";\n]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text;
+}
+
+function spDateKey(iso: string): string {
+  return new Intl.DateTimeFormat("en-CA", {
+    timeZone: "America/Sao_Paulo",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).format(new Date(iso));
+}
+
+function addDaysYmd(ymd: string, days: number): string {
+  const [y, m, d] = ymd.split("-").map(Number);
+  return new Date(Date.UTC(y, m - 1, d + days)).toISOString().slice(0, 10);
+}
+
+/**
+ * Série diária de faturamento e lucro bruto, dias sem venda com zero.
+ * Períodos acima de 62 dias agregam por semana.
+ */
+function buildTrend(sales: Sale[], fromDate: string, toDate: string): TrendPoint[] {
+  const byDay = new Map<string, { faturamento: number; lucro: number }>();
+  for (const sale of sales) {
+    const key = spDateKey(sale.sold_at);
+    const entry = byDay.get(key) ?? { faturamento: 0, lucro: 0 };
+    entry.faturamento = round2(entry.faturamento + sale.total);
+    entry.lucro = round2(entry.lucro + summarizeProfit([sale]).profit);
+    byDay.set(key, entry);
+  }
+  const totalDays =
+    Math.round(
+      (Date.parse(`${toDate}T00:00:00Z`) - Date.parse(`${fromDate}T00:00:00Z`)) /
+        86_400_000,
+    ) + 1;
+  const bucket = totalDays > 62 ? 7 : 1;
+  const points: TrendPoint[] = [];
+  for (let offset = 0; offset < totalDays; offset += bucket) {
+    let faturamento = 0;
+    let lucro = 0;
+    for (let i = 0; i < bucket && offset + i < totalDays; i += 1) {
+      const entry = byDay.get(addDaysYmd(fromDate, offset + i));
+      if (entry) {
+        faturamento += entry.faturamento;
+        lucro += entry.lucro;
+      }
+    }
+    const [, m, d] = addDaysYmd(fromDate, offset).split("-");
+    points.push({
+      label: `${d}/${m}`,
+      faturamento: round2(faturamento),
+      lucro: round2(lucro),
+    });
+  }
+  return points;
 }
 
 export default function RelatorioPage() {
@@ -95,43 +156,66 @@ export default function RelatorioPage() {
         map.set(item.product_id, entry);
       }
     }
-    return [...map.values()].sort((a, b) => b.revenue - a.revenue);
+    return [...map.values()].sort(
+      (a, b) => b.quantity - a.quantity || b.revenue - a.revenue,
+    );
   }, [sales]);
 
   const rankingMax = Math.max(0, ...ranking.map((e) => e.revenue));
 
+  const trend = useMemo(
+    () => buildTrend(sales, period.fromDate, period.toDate),
+    [sales, period.fromDate, period.toDate],
+  );
+
   const exportCsv = () => {
+    const money = (v: number) => v.toFixed(2).replace(".", ",");
     const header = [
+      "Data",
+      "Pagamento",
       "Produto",
-      "Quantidade",
       "Brinde",
-      "Custo pendente",
-      "Faturamento do item",
+      "Quantidade",
+      "Preço de venda (un.)",
+      "Valor cobrado",
+      "Estado do custo",
+      "Preço de custo (un.)",
       "CMV do item",
       "Lucro bruto do item",
       "Margem do item (%)",
+      "Desconto da venda",
+      "Total da venda",
+      "Observação",
     ];
-    const lines = ranking.map((entry) => {
-      const itemProfit = round2(entry.revenue - entry.cost);
-      const margin =
-        entry.revenue > 0 && entry.pendingQuantity === 0
-          ? ((itemProfit / entry.revenue) * 100).toFixed(1).replace(".", ",")
-          : "";
-      const money = (v: number) => v.toFixed(2).replace(".", ",");
-      return [
-        entry.name,
-        entry.quantity,
-        entry.giftQuantity,
-        entry.pendingQuantity,
-        money(entry.revenue),
-        money(entry.cost),
-        money(itemProfit),
-        margin,
-      ]
-        .map(csvCell)
-        .join(";");
-    });
-    const blob = new Blob(["﻿" + [header.join(";"), ...lines].join("\n")], {
+    const lines = sales.flatMap((sale) =>
+      sale.items.map((item) => {
+        const pending = item.cost_status === "pendente";
+        const cost = (item.unit_cost ?? 0) * item.quantity;
+        const itemProfit = item.subtotal - cost;
+        return [
+          formatDateTime(sale.sold_at),
+          paymentMethodLabel[sale.payment_method],
+          item.product_name,
+          item.is_gift ? "Sim" : "Não",
+          item.quantity,
+          money(item.unit_price),
+          money(item.subtotal),
+          costStatusLabel[item.cost_status],
+          pending ? "" : money(item.unit_cost ?? 0),
+          pending ? "" : money(cost),
+          pending ? "" : money(itemProfit),
+          pending || item.subtotal <= 0
+            ? ""
+            : money((itemProfit / item.subtotal) * 100),
+          money(sale.discount),
+          money(sale.total),
+          sale.notes ?? "",
+        ]
+          .map(csvCell)
+          .join(";");
+      }),
+    );
+    const blob = new Blob(["\ufeff" + [header.join(";"), ...lines].join("\n")], {
       type: "text/csv;charset=utf-8",
     });
     const url = URL.createObjectURL(blob);
@@ -146,11 +230,22 @@ export default function RelatorioPage() {
 
   return (
     <>
-      <h1 className="display">Relatório</h1>
-      <p className="lede">
-        Faturamento, custo das mercadorias (CMV) e lucro bruto do período, a
-        partir do custo registrado no momento de cada venda.
-      </p>
+      <div className="page-head">
+        <div>
+          <h1 className="display">Relatório de vendas</h1>
+          <p className="lede">{period.label} · vendas concluídas</p>
+        </div>
+        <div className="page-actions">
+          <button
+            type="button"
+            className="btn btn-ghost"
+            onClick={exportCsv}
+            disabled={sales.length === 0}
+          >
+            Exportar CSV
+          </button>
+        </div>
+      </div>
 
       <div className="toolbar" role="group" aria-label="Período">
         {periods.map((p) => (
@@ -165,11 +260,11 @@ export default function RelatorioPage() {
             {p.label}
           </button>
         ))}
-        <span className="pct">{period.label}</span>
       </div>
 
       {periodKey === "custom" ? (
-        <div className="toolbar">
+        <div className="card period-card">
+          <div className="toolbar" style={{ marginBottom: 0 }}>
           <div className="field">
             <label htmlFor="rel-from">De</label>
             <input
@@ -190,6 +285,12 @@ export default function RelatorioPage() {
               onChange={(e) => setTo(e.target.value)}
             />
           </div>
+          </div>
+          {from && to && from > to ? (
+            <p className="field-error" role="alert" style={{ marginTop: "0.7rem" }}>
+              A data inicial precisa ser anterior à data final.
+            </p>
+          ) : null}
         </div>
       ) : null}
 
@@ -204,6 +305,9 @@ export default function RelatorioPage() {
             . O lucro bruto não inclui o custo{" "}
             {profit.pendingQuantity === 1 ? "desse item" : "desses itens"}.
           </span>
+          <Link href="/produtos?pendentes=1" className="alert-action">
+            Informar custos
+          </Link>
         </p>
       ) : null}
 
@@ -275,10 +379,36 @@ export default function RelatorioPage() {
         </div>
       </div>
 
+      <section className="card trend-card" aria-label="Tendência do período">
+        <div className="trend-head">
+          <h2 className="section" style={{ margin: 0 }}>Tendência</h2>
+          <p className="trend-legend">
+            <span><span aria-hidden className="legend-line legend-revenue" />Faturamento</span>
+            <span>
+              <span
+                aria-hidden
+                className={`legend-line ${profit.profit < 0 ? "legend-loss" : "legend-profit"}`}
+              />
+              Lucro bruto
+            </span>
+          </p>
+        </div>
+        {sales.length === 0 ? (
+          <EmptyState
+            title="Sem vendas no período"
+            text="A tendência aparece quando houver vendas registradas."
+          />
+        ) : (
+          <TrendChart data={trend} />
+        )}
+      </section>
+
+      <div className="report-columns">
+      <section aria-label="Por forma de pagamento">
       <h2 className="section">Por forma de pagamento</h2>
       <div className="card">
         {byPayment.length === 0 ? (
-          <p className="empty">Nenhuma venda no período.</p>
+          <EmptyState title="Nenhuma venda no período" />
         ) : (
           <div className="rows">
             {byPayment.map(([method, entry]) => (
@@ -314,10 +444,13 @@ export default function RelatorioPage() {
         )}
       </div>
 
+      </section>
+
+      <section aria-label="Produtos mais vendidos">
       <h2 className="section">Produtos mais vendidos</h2>
       <div className="card">
         {ranking.length === 0 ? (
-          <p className="empty">Nenhum item vendido no período.</p>
+          <EmptyState title="Nenhum item vendido no período" />
         ) : (
           <>
             <ol className="rows" style={{ listStyle: "none", margin: 0, padding: 0 }}>
@@ -369,19 +502,20 @@ export default function RelatorioPage() {
               Lucro por produto antes do desconto da venda; o desconto entra no
               lucro bruto total acima.
             </p>
-            <p style={{ marginTop: "0.8rem" }}>
-              <button type="button" className="btn btn-ghost btn-small" onClick={exportCsv}>
-                Exportar CSV
-              </button>
-            </p>
           </>
         )}
+      </div>
+
+      </section>
       </div>
 
       <h2 className="section">Vendas do período</h2>
       {sales.length === 0 ? (
         <div className="card">
-          <p className="empty">Nenhuma venda no período.</p>
+          <EmptyState
+            title="Nenhuma venda no período"
+            text="Ajuste o período ou registre uma venda no ponto de venda."
+          />
         </div>
       ) : (
         <ul className="sale-cards">

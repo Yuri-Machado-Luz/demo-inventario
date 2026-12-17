@@ -585,3 +585,42 @@ dl.cascade .total dd { text-align: right; }
 .rank-value .rank-profit { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 0.3rem 0.5rem; margin-top: 0.3rem; }
 .payment-share { color: var(--muted-foreground); font-size: 0.82rem; margin-left: 0.5rem; font-variant-numeric: tabular-nums; }
 a.product-row-card { display: flex; }
+
+/* Relatório: tendência, colunas e estados vazios */
+.period-card { padding: 1rem; margin-bottom: 1rem; }
+.period-card .field { min-width: 10rem; }
+.trend-card { margin-top: 1.25rem; padding: 1.1rem; }
+.trend-head {
+  display: flex; flex-wrap: wrap; align-items: baseline;
+  justify-content: space-between; gap: 0.5rem 1rem;
+}
+.trend-legend {
+  display: flex; flex-wrap: wrap; gap: 0.4rem 1.1rem; margin: 0;
+  color: var(--muted-foreground); font-size: 0.85rem;
+}
+.trend-legend > span { display: inline-flex; align-items: center; gap: 0.45rem; }
+.legend-line { width: 1.1rem; height: 0.2rem; border-radius: 999px; display: inline-block; }
+.legend-revenue { background: var(--primary-text); }
+.legend-profit { background: var(--positive); }
+.legend-loss { background: var(--negative); }
+.trend { margin-top: 0.9rem; }
+.trend svg { display: block; width: 100%; height: auto; }
+.trend-axis { fill: var(--muted-foreground); font-size: 11px; font-variant-numeric: tabular-nums; }
+.trend-readout {
+  margin: 0.6rem 0 0; min-height: 1.35rem;
+  color: var(--muted-foreground); font-size: 0.88rem; font-variant-numeric: tabular-nums;
+}
+.trend-readout strong { color: var(--foreground); }
+.report-columns { display: grid; gap: 0 1.25rem; align-items: start; }
+@media (min-width: 1024px) { .report-columns { grid-template-columns: 1fr 1fr; } }
+.empty-state { padding: 1.6rem 0.5rem; text-align: center; }
+.empty-state-title {
+  font-family: var(--font-display), Georgia, serif;
+  font-size: 1.05rem; font-weight: 700; margin: 0;
+}
+.empty-state-text { color: var(--muted-foreground); margin: 0.4rem auto 0; max-width: 42ch; line-height: 1.5; }
+.empty-state-action { margin-top: 1rem; }
+.notice .alert-action {
+  margin-left: auto; display: inline-flex; align-items: center; min-height: 2.75rem;
+  font-weight: 650; text-decoration: underline; text-underline-offset: 3px; color: inherit;
+}

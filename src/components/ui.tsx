@@ -1,5 +1,6 @@
 "use client";
 
+import type { ReactNode } from "react";
 import type { Product } from "@/lib/types";
 import { formatPct, formatSignedBRL, unitMargin } from "@/lib/format";
 
@@ -134,3 +135,22 @@ export function MarginText({ product }: { product: Product }) {
   );
 }
 
+
+/** Estado vazio padronizado: título, frase curta e ação opcional. */
+export function EmptyState({
+  title,
+  text,
+  action,
+}: {
+  title: string;
+  text?: string;
+  action?: ReactNode;
+}) {
+  return (
+    <div className="empty-state">
+      <p className="empty-state-title">{title}</p>
+      {text ? <p className="empty-state-text">{text}</p> : null}
+      {action ? <div className="empty-state-action">{action}</div> : null}
+    </div>
+  );
+}
