@@ -3,7 +3,6 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
-import { DEMO_ACK_KEY } from "@/lib/store";
 import { Logo } from "./Logo";
 
 const items = [
@@ -82,10 +81,10 @@ function DemoModal({ onClose }: { onClose: () => void }) {
           vendas, com funcionalidades reduzidas em relação à versão completa.
         </p>
         <p>
-          Os registros exibidos são fictícios e permanecem armazenados
-          exclusivamente neste navegador. Nenhuma informação é transmitida a
-          servidores externos, e a limpeza dos dados do navegador remove todo
-          o conteúdo.
+          Os registros exibidos são fictícios e as alterações valem apenas
+          durante esta sessão. Ao recarregar a página, a demonstração volta
+          ao estado inicial. Nenhuma informação é transmitida a servidores
+          externos.
         </p>
         <p>
           Não utilize esta versão para cadastrar dados reais da sua operação.
@@ -120,22 +119,12 @@ export function Shell({ children }: { children: React.ReactNode }) {
       : "Inventário — demonstração";
   }, [pathname]);
 
+  // Disclaimer a cada acesso, sem guardar aceite.
   useEffect(() => {
-    try {
-      if (!localStorage.getItem(DEMO_ACK_KEY)) setShowModal(true);
-    } catch {
-      setShowModal(true);
-    }
+    setShowModal(true);
   }, []);
 
-  const closeModal = () => {
-    try {
-      localStorage.setItem(DEMO_ACK_KEY, "1");
-    } catch {
-      // segue sem persistir o aceite
-    }
-    setShowModal(false);
-  };
+  const closeModal = () => setShowModal(false);
 
   return (
     <>

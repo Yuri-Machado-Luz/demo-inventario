@@ -6,7 +6,6 @@ import {
   useContext,
   useEffect,
   useMemo,
-  useRef,
   useState,
 } from "react";
 import type {
@@ -19,9 +18,9 @@ import type {
 import { emptyData, seedData } from "./seed";
 import { round2 } from "./format";
 
-const STORAGE_KEY = "demo-inventario:v1";
-// v2: texto do aviso revisado em 17/12/2026, modal aparece de novo.
-export const DEMO_ACK_KEY = "demo-inventario:aviso-aceito:v2";
+// Chaves de versões anteriores, apagadas na inicialização: a demo
+// reinicia a cada acesso, sem reaproveitar estado salvo.
+const LEGACY_KEYS = ["demo-inventario:v1", "demo-inventario:aviso-aceito:v2"];
 
 export type ProductInput = Pick<
   Product,
@@ -60,43 +59,20 @@ const newId = () =>
     ? crypto.randomUUID()
     : `${Date.now()}-${Math.random().toString(36).slice(2)}`;
 
-function load(): DemoData {
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) return seedData();
-    const parsed = JSON.parse(raw) as DemoData;
-    if (!Array.isArray(parsed.products)) return seedData();
-    return {
-      products: parsed.products ?? [],
-      movements: parsed.movements ?? [],
-      sales: parsed.sales ?? [],
-    };
-  } catch {
-    return seedData();
-  }
-}
-
 export function StoreProvider({ children }: { children: React.ReactNode }) {
   const [data, setData] = useState<DemoData>(emptyData);
   const [ready, setReady] = useState(false);
-  const firstSave = useRef(true);
 
+  // Cada acesso começa do exemplo inicial. Alterações valem só na sessão.
   useEffect(() => {
-    setData(load());
+    try {
+      LEGACY_KEYS.forEach((key) => localStorage.removeItem(key));
+    } catch {
+      // Modo privado: nada a limpar.
+    }
+    setData(seedData());
     setReady(true);
   }, []);
-
-  useEffect(() => {
-    if (!ready) return;
-    if (firstSave.current) {
-      firstSave.current = false;
-    }
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
-    } catch {
-      // Sem espaço ou modo privado: a demo segue em memória.
-    }
-  }, [data, ready]);
 
   const addProduct = useCallback((input: ProductInput) => {
     const now = new Date().toISOString();
