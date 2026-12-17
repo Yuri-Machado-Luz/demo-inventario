@@ -39,10 +39,6 @@ export default function PainelPage() {
       <div className="page-head">
         <div>
           <h1 className="display">Painel</h1>
-          <p className="lede">
-            Inventário e vendas da loja de exemplo. Tudo o que você fizer aqui fica
-            salvo apenas neste navegador.
-          </p>
         </div>
         <div className="page-actions">
           <Link href="/produtos" className="btn btn-ghost">Novo produto</Link>
@@ -163,10 +159,6 @@ export default function PainelPage() {
       </div>
 
       <div className="footer-note">
-        <p>
-          Demonstração local: os dados ficam no localStorage deste navegador e
-          nada é enviado para servidor. Não use para fins profissionais.
-        </p>
         {confirming === null ? (
           <p style={{ display: "flex", gap: "0.6rem", flexWrap: "wrap" }}>
             <button

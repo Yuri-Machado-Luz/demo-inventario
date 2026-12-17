@@ -76,22 +76,22 @@ function DemoModal({ onClose }: { onClose: () => void }) {
         aria-labelledby="demo-modal-title"
       >
         <span className="demo-badge">Demonstração</span>
-        <h2 id="demo-modal-title">Inventário — versão de demonstração</h2>
+        <h2 id="demo-modal-title">Inventário — demonstração</h2>
         <p>
-          Esta é uma <strong>demonstração local</strong> do sistema de
-          inventário e vendas. Os dados de exemplo e tudo o que você alterar
-          ficam salvos <strong>apenas neste navegador</strong> (localStorage).
+          Esta é uma versão demonstrativa do sistema de controle de estoque e
+          vendas, com funcionalidades reduzidas em relação à versão completa.
         </p>
         <p>
-          Nada é enviado para servidor e nenhuma informação sai do seu
-          aparelho. Limpar os dados do navegador apaga tudo.
+          Os registros exibidos são fictícios e permanecem armazenados
+          exclusivamente neste navegador. Nenhuma informação é transmitida a
+          servidores externos, e a limpeza dos dados do navegador remove todo
+          o conteúdo.
         </p>
         <p>
-          Por isso, <strong>não use esta versão para fins profissionais</strong>{" "}
-          nem cadastre dados reais da sua loja aqui.
+          Não utilize esta versão para cadastrar dados reais da sua operação.
         </p>
         <button type="button" className="btn" onClick={onClose} autoFocus>
-          Entendi, abrir a demonstração
+          Acessar demonstração
         </button>
       </div>
     </div>
