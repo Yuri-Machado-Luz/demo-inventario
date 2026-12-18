@@ -680,3 +680,51 @@ a:focus-visible, button:focus-visible, summary:focus-visible {
   display: flex; flex-direction: column; align-items: center; gap: 0.6rem;
   text-align: center;
 }
+
+/* Larguras estreitas: grade de estatísticas, movimentações e cabeçalho fixos */
+.grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@media (min-width: 900px) { .grid-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.card { min-width: 0; }
+.stat-label { line-height: 1.25; }
+@media (max-width: 480px) {
+  /* Colunas iguais em 360px: rótulo reserva duas linhas e o valor encolhe,
+     sem estourar a tela nem desalinhar os cards */
+  .stat-label { min-height: 2.5em; }
+  .stat-value, .profit-lg { font-size: 1.28rem; }
+  /* Subtítulo do relatório reserva duas linhas: o Exportar CSV não se move */
+  .report-head .lede { line-height: 1.25; min-height: 2.5rem; }
+}
+
+/* Movimentações no mobile: cada registro vira um bloco rotulado, sem rolagem lateral */
+@media (max-width: 640px) {
+  .movements-table thead { display: none; }
+  .movements-table, .movements-table tbody, .movements-table tr, .movements-table td {
+    display: block; width: 100%;
+  }
+  .movements-table tr { padding: 0.7rem 0.2rem; border-bottom: 1px solid var(--border); }
+  .movements-table tr:last-child { border-bottom: 0; }
+  .movements-table td {
+    display: flex; align-items: baseline; justify-content: space-between; gap: 1rem;
+    padding: 0.22rem 0; border-bottom: 0; text-align: right;
+    overflow-wrap: anywhere;
+  }
+  .movements-table td::before {
+    content: attr(data-label); flex-shrink: 0; text-align: left;
+    color: var(--muted-foreground); font-size: 0.72rem; font-weight: 700;
+    letter-spacing: 0.06em; text-transform: uppercase;
+  }
+}
+
+/* Cabeçalho em 360px: "Sobre esta demo" numa linha, alvos de 44px */
+.logo-link { min-width: 2.75rem; min-height: 2.75rem; justify-content: center; }
+.about-link { white-space: nowrap; flex-shrink: 0; }
+@media (max-width: 480px) {
+  .header-inner { gap: 0.6rem; }
+  .demo-badge { font-size: 0.62rem; padding: 0.16rem 0.45rem; }
+  .about-link { font-size: 0.82rem; padding: 0.5rem 0.25rem; }
+}
+.back-link {
+  display: inline-flex; align-items: center; min-height: 2.75rem;
+  color: var(--muted-foreground);
+}
+.back-link:hover { color: var(--foreground); }

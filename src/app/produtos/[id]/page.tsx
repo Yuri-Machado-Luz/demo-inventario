@@ -35,7 +35,7 @@ export default function ProdutoPage() {
         <h1 className="display">Produto não encontrado</h1>
         <p className="lede">
           O registro não existe nos dados atuais desta demonstração.{" "}
-          <Link href="/produtos" style={{ color: "var(--primary-text)" }}>
+          <Link href="/produtos" className="back-link" style={{ color: "var(--primary-text)" }}>
             Voltar para produtos
           </Link>
         </p>
@@ -68,7 +68,7 @@ export default function ProdutoPage() {
   return (
     <>
       <p style={{ margin: "0 0 0.5rem" }}>
-        <Link href="/produtos" style={{ color: "var(--muted-foreground)" }}>
+        <Link href="/produtos" className="back-link">
           ← Produtos
         </Link>
       </p>
@@ -167,7 +167,7 @@ export default function ProdutoPage() {
           <EmptyState title="Nenhuma movimentação registrada" text="Entradas, saídas, ajustes e vendas deste produto aparecem aqui." />
         ) : (
           <div className="table-scroll">
-            <table>
+            <table className="movements-table">
               <thead>
                 <tr>
                   <th>Data</th>
@@ -180,14 +180,14 @@ export default function ProdutoPage() {
               <tbody>
                 {history.map((m) => (
                   <tr key={m.id}>
-                    <td>{formatDateTime(m.created_at)}</td>
-                    <td>{movementTypeLabel[m.type]}</td>
-                    <td className="num">
+                    <td data-label="Data">{formatDateTime(m.created_at)}</td>
+                    <td data-label="Tipo">{movementTypeLabel[m.type]}</td>
+                    <td className="num" data-label="Variação">
                       {m.quantity_delta > 0 ? "+" : ""}
                       {m.quantity_delta}
                     </td>
-                    <td className="num">{m.quantity_after}</td>
-                    <td>{m.reason ?? "—"}</td>
+                    <td className="num" data-label="Estoque após">{m.quantity_after}</td>
+                    <td data-label="Motivo">{m.reason ?? "—"}</td>
                   </tr>
                 ))}
               </tbody>
