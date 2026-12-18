@@ -11,11 +11,11 @@ export const metadata: Metadata = {
   metadataBase: new URL("https://demo-inventario.yunilib.com"),
   title: "Inventário — demonstração",
   description:
-    "Demonstração de sistema de inventário e vendas. Os dados são de exemplo e reiniciam a cada acesso.",
+    "Demonstração de sistema de inventário e vendas. Os dados são de exemplo e ficam apenas neste navegador.",
   openGraph: {
     title: "Inventário — demonstração",
     description:
-      "Demonstração de sistema de inventário e vendas. Os dados são de exemplo e reiniciam a cada acesso.",
+      "Demonstração de sistema de inventário e vendas. Os dados são de exemplo e ficam apenas neste navegador.",
     url: "https://demo-inventario.yunilib.com",
     siteName: "Inventário — demonstração",
     locale: "pt_BR",
@@ -25,7 +25,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "Inventário — demonstração",
     description:
-      "Demonstração de sistema de inventário e vendas. Os dados são de exemplo e reiniciam a cada acesso.",
+      "Demonstração de sistema de inventário e vendas. Os dados são de exemplo e ficam apenas neste navegador.",
   },
 };
 

@@ -5,6 +5,9 @@ import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Logo } from "./Logo";
 
+const DEMO_ACK_KEY = "demo-inventario:aviso-aceito:v2";
+const DEMO_ACK_INTERVAL_MS = 5 * 60 * 1000;
+
 const items = [
   {
     href: "/",
@@ -81,10 +84,10 @@ function DemoModal({ onClose }: { onClose: () => void }) {
           vendas, com funcionalidades reduzidas em relação à versão completa.
         </p>
         <p>
-          Os registros exibidos são fictícios e as alterações valem apenas
-          durante esta sessão. Ao recarregar a página, a demonstração volta
-          ao estado inicial. Nenhuma informação é transmitida a servidores
-          externos.
+          Os registros exibidos são fictícios e permanecem armazenados
+          exclusivamente neste navegador. Nenhuma informação é transmitida a
+          servidores externos, e a limpeza dos dados do navegador remove
+          todo o conteúdo.
         </p>
         <p>
           Não utilize esta versão para cadastrar dados reais da sua operação.
@@ -119,12 +122,31 @@ export function Shell({ children }: { children: React.ReactNode }) {
       : "Inventário — demonstração";
   }, [pathname]);
 
-  // Disclaimer a cada acesso, sem guardar aceite.
+  // Disclaimer a cada 5 minutos desde o último aceite.
   useEffect(() => {
-    setShowModal(true);
+    const check = () => {
+      try {
+        const last = Number(localStorage.getItem(DEMO_ACK_KEY));
+        if (!last || Date.now() - last >= DEMO_ACK_INTERVAL_MS) {
+          setShowModal(true);
+        }
+      } catch {
+        setShowModal(true);
+      }
+    };
+    check();
+    const timer = setInterval(check, 15_000);
+    return () => clearInterval(timer);
   }, []);
 
-  const closeModal = () => setShowModal(false);
+  const closeModal = () => {
+    try {
+      localStorage.setItem(DEMO_ACK_KEY, String(Date.now()));
+    } catch {
+      // Modo privado: mostra de novo no próximo acesso.
+    }
+    setShowModal(false);
+  };
 
   return (
     <>

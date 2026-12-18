@@ -18,9 +18,8 @@ import type {
 import { emptyData, seedData } from "./seed";
 import { round2 } from "./format";
 
-// Chaves de versões anteriores, apagadas na inicialização: a demo
-// reinicia a cada acesso, sem reaproveitar estado salvo.
-const LEGACY_KEYS = ["demo-inventario:v1", "demo-inventario:aviso-aceito:v2"];
+// Dados persistem neste navegador entre acessos.
+const STORAGE_KEY = "demo-inventario:v1";
 
 export type ProductInput = Pick<
   Product,
@@ -63,16 +62,36 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   const [data, setData] = useState<DemoData>(emptyData);
   const [ready, setReady] = useState(false);
 
-  // Cada acesso começa do exemplo inicial. Alterações valem só na sessão.
+  // Carrega o estado salvo neste navegador; sem estado válido, exemplo inicial.
   useEffect(() => {
+    let initial = seedData();
     try {
-      LEGACY_KEYS.forEach((key) => localStorage.removeItem(key));
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw) as Partial<DemoData>;
+        if (
+          Array.isArray(parsed.products) &&
+          Array.isArray(parsed.movements) &&
+          Array.isArray(parsed.sales)
+        ) {
+          initial = parsed as DemoData;
+        }
+      }
     } catch {
-      // Modo privado: nada a limpar.
+      // Modo privado ou dado corrompido: começa do exemplo.
     }
-    setData(seedData());
+    setData(initial);
     setReady(true);
   }, []);
+
+  useEffect(() => {
+    if (!ready) return;
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+    } catch {
+      // Modo privado: alterações valem enquanto a página estiver aberta.
+    }
+  }, [data, ready]);
 
   const addProduct = useCallback((input: ProductInput) => {
     const now = new Date().toISOString();

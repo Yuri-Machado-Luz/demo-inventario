@@ -5,8 +5,8 @@ real em loja, aqui em versão de demonstração: cadastro de produtos, controle 
 relatório de faturamento, CMV e lucro bruto.
 
 É uma demonstração local. Não tem login nem servidor: abre com dados de
-exemplo fictícios e as alterações valem só durante a sessão. Recarregar a
-página volta ao estado inicial. Nada é enviado para lugar nenhum. Não use
+exemplo fictícios e as alterações ficam salvas apenas neste navegador.
+Nada é enviado para lugar nenhum. Não use
 esta versão para fins profissionais.
 
 Hospedagem: https://demo-inventario.yunilib.com
@@ -18,16 +18,16 @@ O que muda é a infraestrutura:
 
 | | Sistema real | Esta demonstração |
 | --- | --- | --- |
-| Banco de dados | PostgreSQL (Supabase), com regras de acesso por linha | Sem banco: dados de exemplo em memória, reiniciam a cada acesso |
+| Banco de dados | PostgreSQL (Supabase), com regras de acesso por linha | Sem banco: dados de exemplo no navegador (localStorage) |
 | Login | E-mail e senha, cadastro fechado, usuários da loja | Sem login, abre direto |
 | API | API própria para agentes, com chaves e registro de uso | Sem API e sem backend |
-| Sincronização | Mesmos dados em qualquer aparelho | Cada acesso começa do exemplo inicial |
+| Sincronização | Mesmos dados em qualquer aparelho | Dados ficam em um único navegador |
 | Dados | Produtos e vendas reais da loja | Dados de exemplo fictícios, restauráveis |
 | Instalação | PWA instalável no celular | Só a página, sem instalação |
 
 Na prática: a demonstração serve para conhecer e testar o sistema. As
-alterações valem durante a sessão; recarregar a página restaura os dados de
-exemplo, e nada do que for feito aqui aparece em outro lugar.
+alterações ficam neste navegador, e nada do que for feito aqui aparece em
+outro lugar.
 
 ## Como rodar
 
@@ -57,7 +57,7 @@ Depois abra http://localhost:3000.
 ## Stack
 
 Next.js, React e TypeScript. CSS próprio, sem framework de estilos. Sem banco
-de dados e sem backend: o estado fica em memória e reinicia a cada acesso.
+de dados e sem backend: o estado fica no navegador (localStorage).
 
 ## Licença
 
