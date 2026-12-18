@@ -230,7 +230,7 @@ export default function RelatorioPage() {
 
   return (
     <>
-      <div className="page-head">
+      <div className="page-head report-head">
         <div>
           <h1 className="display">Relatório de vendas</h1>
           <p className="lede">{period.label} · vendas concluídas</p>

@@ -488,6 +488,8 @@ dl.totals .grand dt { color: var(--foreground); }
 .page-head .lede { margin-bottom: 0; }
 .page-actions { display: flex; gap: 0.5rem; flex-wrap: wrap; }
 .page-actions .btn { min-height: 2.75rem; }
+/* Relatório: Exportar CSV sempre abaixo do título, em qualquer período */
+.report-head { flex-direction: column; flex-wrap: nowrap; align-items: flex-start; }
 
 /* KPI clicável e valor de destaque */
 a.card { display: block; transition: border-color 200ms ease; }
